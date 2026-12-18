@@ -80,9 +80,25 @@ export class ApiError extends Error {
   }
 }
 
-const apiBaseUrl =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ??
-  'http://localhost:4000/api';
+function resolveApiBaseUrl(): string {
+  const raw = (
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.NEXT_PUBLIC_BACKEND_URL ||
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    ''
+  )
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .replace(/\/+$/, '');
+
+  if (!raw) {
+    return 'http://localhost:4000/api';
+  }
+
+  return raw.endsWith('/api') ? raw : `${raw}/api`;
+}
+
+const apiBaseUrl = resolveApiBaseUrl();
 
 // Mengambil token JWT yang tersimpan
 function getToken(): string | null {
