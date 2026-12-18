@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiRequest, ApiUser } from '../../../../lib/api';
+import { apiRequest, ApiUser, removeToken } from '../../../../lib/api';
 import Image from 'next/image';
 
 export default function LoginForm({
@@ -28,6 +28,8 @@ export default function LoginForm({
     setIsSubmitting(true);
 
     try {
+      removeToken();
+
       const response = await apiRequest<{ user: ApiUser }>(
         '/auth/login',
         {
@@ -49,6 +51,8 @@ export default function LoginForm({
           });
         } catch {
           // Tetap menampilkan pesan penolakan.
+        } finally {
+          removeToken();
         }
 
         setErrorMessage(
@@ -78,6 +82,8 @@ export default function LoginForm({
         });
       } catch {
         // Tetap menampilkan pesan akses ditolak.
+      } finally {
+        removeToken();
       }
 
       setErrorMessage(

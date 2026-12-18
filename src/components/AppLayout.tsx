@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Sidebar from './sidebar';
-import { apiRequest, type ApiUser } from '../lib/api';
+import { apiRequest, removeToken, type ApiUser } from '../lib/api';
 
 export default function AppLayout({
   children,
@@ -46,6 +46,7 @@ export default function AppLayout({
           currentUser.role !== 'ADMIN' &&
           currentUser.role !== 'SUPER_ADMIN'
         ) {
+          removeToken();
           router.replace('/');
           return;
         }
@@ -72,6 +73,7 @@ export default function AppLayout({
       })
       .catch(() => {
         if (active) {
+          removeToken();
           router.replace('/');
         }
       })
